@@ -1,0 +1,35 @@
+{
+  "phase": 1,
+  "completed_at": "2026-12-05T00:09:34",
+  "random_state": 42,
+  "data_file": "data/raw/creditcard.csv",
+  "rows": 284807,
+  "columns": 31,
+  "fraud_cases": 492,
+  "fraud_percent": 0.1727,
+  "missing_values": 0,
+  "legitimate_cases": 284315,
+  "duplicate_investigation": {
+    "extra_copies": 1081,
+    "rows_involved": 1854,
+    "distinct_duplicated_transactions": 773,
+    "largest_group": 18,
+    "extra_copies_legitimate": 1062,
+    "extra_copies_fraud": 19,
+    "conflicting_label_groups": 0,
+    "copies_adjacent_to_identical_row": 1079,
+    "rows_after_dedup": 283726,
+    "fraud_after_dedup": 473,
+    "decision": "Raw data kept unchanged in Phase 1; drop exact duplicates in Phase 3 before train/test split to prevent leakage."
+  },
+  "checks": {
+    "Row count = 284,807": true,
+    "Column count = 31": true,
+    "Fraud cases = 492": true,
+    "Columns Time, V1\u2013V28, Amount, Class": true,
+    "Class only contains 0 and 1": true,
+    "Legitimate cases = 284,315": true,
+    "No missing values": true
+  },
+  "all_checks_passed": true
+}

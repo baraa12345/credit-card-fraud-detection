@@ -1,0 +1,27 @@
+{
+ "config": "C6",
+ "seed": 42,
+ "N": 22282,
+ "integrity": {
+  "seed": 42,
+  "N": 22282,
+  "n_real_rows": 226980,
+  "n_real_frauds": 378,
+  "n_test_fraud_seeds_L": 95,
+  "rows_per_arm": 249262,
+  "frauds_per_arm": 22660,
+  "real_rows_identical": true,
+  "synthetic_all_label_1": true,
+  "test_frauds_not_training_rows": true,
+  "syn_A_sha256": "b65eb1f65c930ff1170d32c644119b65fe1a608a8e2c8c6bef65184ddfe1232a",
+  "syn_L_sha256": "a67a042c86276078ad9c12d4cac3a2d40e42d38f0117f5a43e53f42f4565e36e",
+  "real_rows_sha256": "c44fe202e31650b464069f7b736720674b5a74e9e93e99b55c1f5d50eac2e2c1",
+  "config": "C6",
+  "armA_s42_identical_to_main_final_smote": true
+ },
+ "fit_seconds_A": 93.48,
+ "pred_sha256_A": "14dcc6e33c30747cb34dbaccc11a7c08b1d94c737ec5044bad19370286de1cb6",
+ "fit_seconds_L": 100.96,
+ "pred_sha256_L": "dd635c42d63d17c6bb06034e4ca7fa84c610484398a1d2c5d7405037f4e902a0",
+ "armA_s42_max_abs_diff_vs_main_predictions": 1.1102230246251565e-16
+}

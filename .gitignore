@@ -1,0 +1,19 @@
+# Data (download from Kaggle; see data/README.md)
+data/raw/
+data/processed/
+*.csv.gz
+# Large regenerable outputs
+experiment_outputs/checkpoints/
+experiment_outputs/oof_predictions.npz
+experiment_outputs/reports/rq3/rq3_test_predictions.csv
+# Python / Jupyter / LaTeX clutter
+__pycache__/
+.pytest_cache/
+.ipynb_checkpoints/
+*.aux
+*.log
+*.fls
+*.fdb_latexmk
+*.blg
+*.out
+*.synctex.gz

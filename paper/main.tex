@@ -1,0 +1,388 @@
+% =====================================================================
+%  CS4082 Machine Learning -- Research Project (Dr. Malak Abdullah)
+%  IEEE Conference paper, FINAL (5 Dec 2026): approved r4.1 + two rounding corrections: all results from the executed,
+%  logged experiments (experiment package v0.5.0). Sources of every number:
+%  selected_configs.json, thresholds.json, test_metrics.json, bootstrap_ci.json
+%  (50,000 resamples), paired_comparisons.csv, reports/rq3/rq3_results.csv.
+% =====================================================================
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{url}
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+
+
+\begin{document}
+
+\title{Credit Card Fraud Detection Using Machine Learning: A Leakage-Free Comparison of Class-Imbalance Strategies for Logistic Regression, Random Forest, and XGBoost}
+
+\author{
+\IEEEauthorblockN{AL-Baraa Mashaab}
+\IEEEauthorblockA{\textit{Department of Computer Science} \\
+\textit{College of Engineering, Effat University}\\
+Jeddah, Saudi Arabia}
+\and
+\IEEEauthorblockN{Omar Atif}
+\IEEEauthorblockA{\textit{Department of Computer Science} \\
+\textit{College of Engineering, Effat University}\\
+Jeddah, Saudi Arabia}
+}
+
+\maketitle
+
+\begin{abstract}
+Credit card fraud detection is a highly imbalanced classification problem: in the public ULB dataset only 0.17\% of transactions are fraudulent. We compare Logistic Regression (LR), Random Forest (RF), and XGBoost under three imbalance strategies (no resampling, class weighting, and SMOTE) in a leakage-free protocol. Scaling and SMOTE are refitted inside every training fold; hyperparameters, the primary model, and decision thresholds are chosen by five-fold cross-validation on training data only; and the nine selected models receive a single main evaluation on a locked test set (56{,}746 transactions, 95 frauds), with 50{,}000-resample stratified bootstrap intervals. The primary model chosen by cross-validation, class-weighted XGBoost, reached a test PR-AUC (average precision) of 0.827 (95\% CI 0.750--0.897) and detected 72 of the 95 test frauds with 3 false alarms. Both tree ensembles outperformed LR under every strategy (6 of 6 Bonferroni-adjusted comparisons), whereas none of the nine strategy comparisons (class weighting or SMOTE versus none, and SMOTE versus class weighting) was statistically distinguishable. In a separate, pre-specified demonstration on the same locked test rows, the 95 test frauds were added to SMOTE's minority seed pool while the classifier settings, the number of synthetic samples, and the real training and test rows were held fixed. This also changed the synthetic distribution and neighbour structure. The contaminated procedure raised the measured PR-AUC of RF and XGBoost by 0.16--0.17 but left LR unchanged; it is not a valid performance estimate. On this dataset, the choice of classifier mattered more than the imbalance strategy, and one leaky oversampling step changed the headline metric more than any valid modelling choice.
+\end{abstract}
+
+\begin{IEEEkeywords}
+credit card fraud detection, class imbalance, SMOTE, cost-sensitive learning, XGBoost, precision--recall, data leakage
+\end{IEEEkeywords}
+
+% =====================================================================
+\section{Introduction}
+Credit card fraud causes losses of billions of dollars every year, and practical detection systems must cope with highly imbalanced classes, changing fraud patterns, and the choice of appropriate performance measures~\cite{dalpozzolo2014learned,dalpozzolo2018realistic}. Standard learners tend to favour the majority class when the minority class is rare~\cite{he2009}, and accuracy or ROC analysis can give an overly optimistic picture of performance on such data, whereas precision--recall analysis is more informative~\cite{saito2015}.
+
+The public dataset released by Dal Pozzolo \textit{et al.}~\cite{dalpozzolo2015calibrating,ulb_kaggle} illustrates the problem: our verified analysis found 284{,}807 transactions, of which 492 (0.173\%) are fraudulent. A classifier that always predicts ``legitimate'' would therefore be 99.83\% accurate while detecting no fraud. A second difficulty concerns the evaluation protocol itself: data leakage, in which information from evaluation data influences training, is a recognised source of over-optimistic results~\cite{kaufman2011,kapoor2023}.
+
+This study addresses three research questions:
+\begin{itemize}
+\item \textbf{RQ1:} Which of Logistic Regression, Random Forest, and XGBoost achieves the highest PR-AUC for detecting fraud in a dataset with 0.17\% positive cases?
+\item \textbf{RQ2:} Does class weighting or SMOTE change PR-AUC relative to training without resampling, and does the effect differ between classifiers?
+\item \textbf{RQ3:} When the SMOTE procedure is deliberately contaminated by including the held-out test-set fraud cases in its minority seed pool, with every other setting fixed, in which direction and by how much does PR-AUC on the identical real held-out test set differ from that of the valid SMOTE procedure?
+\end{itemize}
+Two hypotheses were fixed before any experiment: that the tree ensembles reach a higher PR-AUC than Logistic Regression (H1) and that the effect of class weighting and SMOTE differs between classifiers (H2). RQ3 has no directional hypothesis.
+
+In brief, both tree ensembles had a clearly higher PR-AUC than LR, supporting H1. No imbalance strategy changed PR-AUC distinguishably for any classifier, so H2 is not supported at the pre-specified significance level. The contaminated SMOTE procedure inflated the tree ensembles' measured PR-AUC far beyond any valid difference.
+
+Section~\ref{sec:related} reviews related work and Section~\ref{sec:gap} states the research gap. Sections~\ref{sec:data}--\ref{sec:design} describe the data, methodology, and evaluation protocol. Section~\ref{sec:results} reports and discusses the results, followed by limitations and conclusions.
+
+% =====================================================================
+\section{Related Work}\label{sec:related}
+\subsection{Machine Learning for Credit Card Fraud Detection}
+Practitioner studies identify class imbalance, non-stationarity, and assessment as central issues~\cite{dalpozzolo2014learned}, and argue that most proposed algorithms assume unrealistic operating conditions~\cite{dalpozzolo2018realistic}. On private data, Bhattacharyya \textit{et al.}~\cite{bhattacharyya2011} found Random Forest to perform best overall against Logistic Regression and support vector machines, and Correa Bahnsen \textit{et al.}~\cite{correabahnsen2016} showed that engineered features and cost-based evaluation change results. Early studies on the public ULB dataset reported headline results mainly in accuracy~\cite{awoyemi2017,randhawa2018}, although~\cite{awoyemi2017} also evaluated sensitivity, specificity, precision, MCC, and balanced classification rate. Makki \textit{et al.}~\cite{makki2019} found imbalanced-classification approaches to produce many false alarms under high imbalance.
+
+Recent work on the ULB data combines our classifiers with SMOTE and AdaBoost~\cite{ileberi2021}, compares sampling methods with tree ensembles~\cite{salekshahrezaee2023}, optimises decision thresholds and reports AUPRC~\cite{leevy2023}, and compares seven classifiers with SMOTE and bootstrap intervals~\cite{andradearenas2025}. Reported rankings differ: XGBoost exceeds Random Forest in AUPRC in~\cite{leevy2023}, whereas the two are nearly equal in~\cite{andradearenas2025}, under different protocols. Our classifiers are Random Forest~\cite{breiman2001}, XGBoost~\cite{chen2016xgboost}, and Logistic Regression as a linear baseline.
+
+\subsection{Imbalanced Classification and SMOTE}
+He and Garcia~\cite{he2009} survey sampling, cost-sensitive, and other remedies for imbalance. SMOTE~\cite{chawla2002} interpolates synthetic minority examples between neighbouring minority cases and has become a de facto standard~\cite{fernandez2018}. Resampling changes class priors: undersampling preserves ranking but biases posterior probabilities~\cite{dalpozzolo2015calibrating}, and its effectiveness depends on sample size, classifier variance, and imbalance~\cite{dalpozzolo2015when}. Outside fraud detection, imbalance corrections including SMOTE miscalibrated logistic regression without improving discrimination~\cite{vandengoorbergh2022}. On the ULB data, random undersampling outranked SMOTE in~\cite{salekshahrezaee2023}.
+
+\subsection{Cost-Sensitive Learning and Class Weighting}
+Cost-sensitive learning minimises expected cost rather than error rate~\cite{elkan2001}; class weighting implements this inside training without creating synthetic data. Standard logistic regression can underestimate rare-event probabilities~\cite{king2001}, which makes weighting relevant to our linear baseline. Investigators can review only a limited number of alerts~\cite{dalpozzolo2018realistic}, and threshold choice is itself an effective tool on the ULB data~\cite{leevy2023}. None of the recent ULB studies reviewed compares class weighting with SMOTE under the same classifiers and ranking metric.
+
+\subsection{Evaluation Metrics}
+A curve dominates in ROC space if and only if it dominates in precision--recall space, and linear interpolation is invalid in the latter~\cite{davis2006}; precision--recall plots are more informative than ROC plots on imbalanced data~\cite{saito2015}. PR-AUC depends on prevalence, because part of precision--recall space is unachievable at a given skew~\cite{boyd2012}, so PR-AUC is compared only on identical test rows. AUPRC is not universally superior to AUROC~\cite{mcdermott2024}; it emphasises the highest-scored cases, which matches alert-based fraud review. The Matthews correlation coefficient (MCC) is informative only when all four confusion-matrix cells are good~\cite{chicco2020}.
+
+\subsection{Data Leakage and Reproducible Evaluation}
+Leakage is a top data-mining mistake~\cite{kaufman2011} and has affected hundreds of studies across fields~\cite{kapoor2023}. Oversampling before cross-validation yields over-optimistic estimates~\cite{santos2018}, and tuning on evaluation data biases performance estimates~\cite{cawley2010}. On the ULB dataset, Hayat and Magnier~\cite{hayat2025} showed that SMOTE applied before the train/test split lets even a minimal neural network report near-perfect recall.
+
+% =====================================================================
+\section{Research Gap and Contributions}\label{sec:gap}
+Prior work on the ULB dataset already compares our classifiers~\cite{leevy2023,andradearenas2025}, applies SMOTE~\cite{ileberi2021,andradearenas2025}, reports AUPRC~\cite{leevy2023,andradearenas2025}, and demonstrates SMOTE-before-split leakage~\cite{hayat2025}. We therefore claim no new model, resampling method, or first leakage demonstration. Among the studies reviewed, none (i)~compares no resampling, class weighting, and SMOTE within the same three classifiers under one leakage-free protocol with training-only tuning and threshold selection, a single main evaluation of all configurations on a locked test set, and paired confidence intervals; and (ii)~measures a contaminated SMOTE procedure for these classifiers on the same real test rows and prevalence as the valid procedure.
+
+The contributions are:
+\begin{enumerate}
+\item a controlled $3\times3$ comparison of classifiers and imbalance strategies evaluated with PR-AUC (RQ1, RQ2);
+\item a matched demonstration of how a SMOTE procedure contaminated with test-set fraud cases changes measured performance on identical real test rows (RQ3), presented as a methodological demonstration, not a performance claim;
+\item a fully reproducible pipeline with fixed seeds, fingerprinted data, and logged test-set access.
+\end{enumerate}
+
+% =====================================================================
+\section{Dataset and Preprocessing}\label{sec:data}
+The ULB dataset~\cite{dalpozzolo2015calibrating,ulb_kaggle} contains transactions made by European cardholders over two days in September 2013. V1--V28 are anonymised principal components; \texttt{Time} (seconds since the first transaction) and \texttt{Amount} are not PCA-transformed. The target \texttt{Class} is 1 for fraud. Table~\ref{tab:data} summarises the verification and preprocessing steps.
+
+\begin{table}[t]
+\caption{Data verification and preprocessing}
+\label{tab:data}
+\centering
+\footnotesize
+\begin{tabular}{@{}p{0.42\columnwidth}p{0.50\columnwidth}@{}}
+\toprule
+\textbf{Step} & \textbf{Verified outcome} \\
+\midrule
+Raw file & 284{,}807 rows $\times$ 31 columns; 492 frauds (0.1727\%); 0 missing values; SHA-256 recorded \\
+Duplicate removal (before split) & 1{,}081 exact duplicates removed (19 fraud) $\rightarrow$ 283{,}726 rows, 473 frauds \\
+Exploratory analysis & Imbalance $\approx$ 578:1; 97\% of frauds are outliers in $\ge$1 feature, so outliers are kept \\
+Stratified 80/20 split (seed 42) & Train 226{,}980 rows (378 frauds); test 56{,}746 rows (95 frauds) \\
+Leakage checks & 12 of 12 passed; no transaction shared by train and test \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+All 30 features are kept, with no feature selection. The modelling pipelines start from the \emph{unscaled} saved training data and refit scaling inside every cross-validation fold (Section~\ref{sec:method}).
+
+% =====================================================================
+\section{Methodology}\label{sec:method}
+\subsection{Leakage-Safe Pipeline}
+Every configuration uses one imbalanced-learn~\cite{lemaitre2017} pipeline, refitted from scratch on each training fold: (1)~a \texttt{RobustScaler} on \texttt{Time} and \texttt{Amount}, with V1--V28 passed through; (2)~SMOTE, in SMOTE configurations only, active during fitting only; (3)~the classifier. Implementation uses scikit-learn~\cite{pedregosa2011}, imbalanced-learn, and XGBoost~\cite{chen2016xgboost}.
+
+\subsection{Imbalance Strategies}
+\emph{No resampling} uses library defaults. \emph{Class weighting} gives each fraud case a weight equal to the ratio of legitimate to fraud cases in the data being fitted: \texttt{class\_weight="balanced"} for Logistic Regression and Random Forest, and, for XGBoost, \texttt{scale\_pos\_weight} computed inside each training fold by a wrapper class. \emph{SMOTE}~\cite{chawla2002} uses $k=5$ neighbours, runs after scaling, and has a tuned sampling ratio $r$ (frauds/legitimate after resampling).
+
+\subsection{Hyperparameter Search}
+Table~\ref{tab:grid} gives the predetermined grids. Every imbalance strategy uses the same four classifier hyperparameter settings; SMOTE configurations additionally explore three sampling ratios. Non-SMOTE configurations therefore have \textbf{4 candidates} and SMOTE configurations \textbf{12 candidates}, for 60 candidates and 300 cross-validation fits in total.
+
+\begin{table}[t]
+\caption{Predetermined hyperparameter grids}
+\label{tab:grid}
+\centering
+\footnotesize
+\begin{tabular}{@{}p{0.17\columnwidth}p{0.36\columnwidth}p{0.37\columnwidth}@{}}
+\toprule
+\textbf{Model} & \textbf{Fixed} & \textbf{Searched} \\
+\midrule
+LR & L2 ($\ell_1$ ratio 0), lbfgs, max\_iter 5000 & $C\in\{0.01,0.1,1,10\}$ \\
+RF & 100 trees, max\_features sqrt & max\_depth $\in\{12,\text{None}\}$; min\_samples\_leaf $\in\{5,1\}$ \\
+XGBoost & 300 rounds, subsample 0.8, colsample 0.8, hist; no early stopping & max\_depth $\in\{3,6\}$; learning rate $\in\{0.05,0.1\}$ \\
+SMOTE & $k=5$ & $r\in\{0.1,0.5,1.0\}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Cross-Validation, Model Selection, and Thresholds}
+Stratified five-fold cross-validation (shuffled, seed 42) is applied to the 226{,}980 training rows only, with one saved fold assignment reused by every candidate. PR-AUC is computed as Average Precision (AP),
+\begin{equation}
+\mathrm{AP}=\sum_{n}(R_n-R_{n-1})P_n ,
+\end{equation}
+a step-wise summary that avoids invalid linear interpolation~\cite{davis2006}. Within each configuration, the candidate with the highest mean cross-validated AP is selected (ties within 0.001 go to the simplest candidate). The \emph{primary model} is the configuration with the highest mean cross-validated AP among the nine, recorded before the test set is opened. Each configuration's decision threshold $t^*$ maximises F1-score on its out-of-fold training predictions and is frozen before testing.
+
+% =====================================================================
+\section{Experimental Design and Evaluation Protocol}\label{sec:design}
+\subsection{Nine Configurations}
+Table~\ref{tab:configs} lists the full $3\times3$ design.
+
+\begin{table}[t]
+\caption{The nine pre-specified configurations}
+\label{tab:configs}
+\centering
+\footnotesize
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{ID} & \textbf{Classifier} & \textbf{Strategy} & \textbf{Candidates} \\
+\midrule
+C1 & Logistic Regression & None & 4 \\
+C2 & Logistic Regression & Class weighting & 4 \\
+C3 & Logistic Regression & SMOTE & 12 \\
+C4 & Random Forest & None & 4 \\
+C5 & Random Forest & Class weighting & 4 \\
+C6 & Random Forest & SMOTE & 12 \\
+C7 & XGBoost & None & 4 \\
+C8 & XGBoost & Class weighting & 4 \\
+C9 & XGBoost & SMOTE & 12 \\
+\midrule
+\multicolumn{3}{@{}l}{Total} & 60 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Metrics}
+Table~\ref{tab:metrics} defines the metrics. Accuracy is not used for model comparison.
+
+\begin{table}[t]
+\caption{Evaluation metrics}
+\label{tab:metrics}
+\centering
+\footnotesize
+\begin{tabular}{@{}p{0.24\columnwidth}p{0.68\columnwidth}@{}}
+\toprule
+\textbf{Metric} & \textbf{Definition and role} \\
+\midrule
+PR-AUC (AP) & Primary; threshold-free; selection and comparison \\
+ROC-AUC & Secondary; threshold-free \\
+Precision & TP/(TP+FP) at $t^*$ (and 0.5 for reference) \\
+Recall & TP/(TP+FN) at $t^*$ \\
+F1-score & $2\mathrm{TP}/(2\mathrm{TP}+\mathrm{FP}+\mathrm{FN})$ at $t^*$ \\
+MCC & Correlation using all four confusion cells~\cite{chicco2020} \\
+Confusion matrix & Counts at $t^*$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Test-Set Access and Statistical Analysis}
+Test-set access passes through a controller with four stages: (1)~development, with no access; (2)~frozen, reached only when the selected settings, thresholds, primary model, and nine final models exist, permitting the main evaluation once; (3)~main evaluated, permitting only the pre-specified RQ3 demonstration and reproduction runs; and (4)~RQ3 complete. Frozen artifacts are fingerprinted and re-checked at every access, and every request is logged.
+
+Confidence intervals use a stratified bootstrap of the test set (50{,}000 resamples, so that the Bonferroni-adjusted tails hold about 69 resamples each; frauds and legitimate cases are resampled separately so that prevalence is constant~\cite{boyd2012}). Eighteen pre-specified paired comparisons are made: classifiers within each strategy (RQ1) and strategies within each classifier (RQ2), with Bonferroni-adjusted intervals ($\approx$99.72\%). The test-set ranking of the nine configurations is descriptive and does not change the primary model. Cross-validation scores are reported descriptively only, because fold scores are not independent.
+
+\subsection{RQ3 Contamination Demonstration}
+After the main evaluation, the three SMOTE configurations (C3, C6, C9) are refitted in two arms that differ only in SMOTE's minority seed pool. Arm~A (valid) uses the 378 training frauds. Arm~L (contaminated) also includes the 95 test frauds, scaled with the training-fitted scaler; the 56{,}651 legitimate test rows are never used. Both arms add exactly $N=22{,}282$ synthetic frauds. This is the number created by the frozen ratio ($r=0.1$) in the main final models, read from the run log. Both arms request it as an explicit target count, because a ratio setting would create 95 fewer samples from Arm~L's larger seed pool. Both arms train on the same 226{,}980 real rows plus $N$ synthetic rows (249{,}262 rows, 22{,}660 frauds), with the frozen hyperparameters and classifier seed 42; the test frauds are never training rows. The run stops if any count or row-separation assertion fails. Both arms are scored on the identical locked test rows (56{,}746 rows, 95 frauds). Threshold metrics use Arm~A's frozen $t^*$. For SMOTE seeds $s\in\{42,\dots,46\}$ we report $\Delta=\mathrm{AP}_L-\mathrm{AP}_A$ with paired bootstrap intervals, computed on the same 50{,}000 stratified resamples as the main analysis. $\Delta$ is interpreted as the effect of the contaminated procedure, not as a pure causal leakage effect. Contaminated results are never used for model selection, and every Arm~L number is labelled ``contaminated procedure -- not a valid performance estimate''.
+
+\subsection{Execution}
+All 300 cross-validation fits were run on a 2-vCPU cloud machine (Python 3.13, scikit-learn 1.9.1, imbalanced-learn 0.14.2, XGBoost 3.4.1). The runtime check projected 1.7~h, below the 8~h limit, so the pre-specified SMOTE fallback was not needed and all 60 candidates were evaluated. One environment restart interrupted the run after 166 fits. It resumed from verified checkpoints without refitting or duplicating any fold, and every result was re-validated (60 candidates $\times$ 5 folds, with hashes of the out-of-fold predictions) before selection. The nine selected pipelines were refitted on all training rows and frozen before the locked test rows were opened. The access controller allowed them to be read twice: once for the single main evaluation of the nine valid models, and once afterwards for the separate, pre-specified RQ3 contamination demonstration, which uses the same rows. The bootstrap was first run with 2{,}000 resamples and then, before the results were finalised, recomputed with 50{,}000 from the same seeded stream, because 2{,}000 left only about three resamples in each Bonferroni-adjusted tail. No conclusion changed. Models, predictions, and thresholds were not altered at any point.
+
+\subsection{Reproducibility}
+All random steps use recorded seeds (split, folds, models, and bootstrap: 42; RQ3 SMOTE seeds 42--46). Input data, frozen models, and outputs are fingerprinted with SHA-256. Input data hashes must match exactly, and all artifact hashes are preserved in a manifest. Byte-identical numerical outputs are not guaranteed: within the same software environment, a reproduction run must match the saved outputs exactly once determinism has been established; across environments, outputs are compared with provisional absolute tolerances of $10^{-6}$ for predicted probabilities and $10^{-4}$ for evaluation metrics. The environment (package versions, hardware, thread counts) is recorded with every run, and any deviation beyond these tolerances is investigated and reported. An automated suite of 87 tests on synthetic data (74 of them in place before the first real-data run) checks the pipelines, the class-weight wrapper, the exact SMOTE counts, checkpoint recovery, grid validation, the bootstrap code, and the access controller.
+
+% =====================================================================
+\section{Results and Discussion}\label{sec:results}
+\subsection{Cross-Validation and Model Selection}
+Table~\ref{tab:cvres} lists the candidate selected for each configuration and its frozen threshold. The tree ensembles reached a mean CV AP of 0.835--0.858, against 0.740--0.755 for LR. Class-weighted XGBoost (C8) had the highest mean CV AP, 0.8578, and no other configuration was within the 0.001 tie margin. C8 was therefore fixed as the primary model before the test set was opened. In C3 and C6 a simpler candidate within 0.001 of the best was selected, as pre-specified. Fold-to-fold standard deviations (0.027--0.035) are of the same size as most differences between configurations, which is why CV results are treated descriptively only.
+
+\begin{table}[t]
+\caption{Selected candidates, cross-validated AP (5 folds, training data only), and frozen OOF thresholds}
+\label{tab:cvres}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.6pt}
+\begin{tabular}{@{}lllcc@{}}
+\toprule
+\textbf{ID} & \textbf{Model / strategy} & \textbf{Selected settings} & \textbf{CV AP} & $t^*$ \\
+\midrule
+C1 & LR / None & $C=0.1$ & 0.7553 $\pm$ 0.0337 & 0.0685 \\
+C2 & LR / CW & $C=1$ & 0.7396 $\pm$ 0.0299 & 0.999999 \\
+C3 & LR / SMOTE & $C=0.1$, $r=0.1$ & 0.7555 $\pm$ 0.0271 & 0.9668 \\
+C4 & RF / None & depth 12, leaf 1 & 0.8374 $\pm$ 0.0348 & 0.3657 \\
+C5 & RF / CW & full depth, leaf 1 & 0.8353 $\pm$ 0.0342 & 0.4400 \\
+C6 & RF / SMOTE & full depth, leaf 5, $r=0.1$ & 0.8474 $\pm$ 0.0328 & 0.6484 \\
+C7 & XGB / None & depth 6, lr 0.1 & 0.8516 $\pm$ 0.0296 & 0.1679 \\
+\textbf{C8} & XGB / CW & depth 6, lr 0.05 & \textbf{0.8578 $\pm$ 0.0337} & 0.8354 \\
+C9 & XGB / SMOTE & depth 6, lr 0.1, $r=0.1$ & 0.8531 $\pm$ 0.0338 & 0.8960 \\
+\bottomrule
+\end{tabular}\\[2pt]
+\parbox{0.95\columnwidth}{\scriptsize CW: class weighting. Bold: primary model, chosen by CV before test access. $t^*$ maximises out-of-fold F1; C2's value is 0.999999 because class weighting pushes LR probabilities towards 1.}
+\end{table}
+
+\subsection{Main Test Evaluation}
+Table~\ref{tab:testres} and Fig.~\ref{fig:pr} report the single main evaluation on the locked test set. The primary model C8 reached AP 0.827 (95\% CI 0.750--0.897) and ROC-AUC 0.974. At its frozen threshold it flagged 75 of the 56{,}746 transactions: 72 of the 95 frauds (recall 0.758) with 3 false alarms (precision 0.960). All tree-ensemble configurations scored AP 0.787--0.835, and all LR configurations 0.672--0.689.
+
+The test ranking differed slightly from the CV ranking: C7 (XGBoost without resampling) had the highest test AP, 0.835. This difference from C8 is one of the pre-specified comparisons ($-0.009$ for C8 relative to C7) and is not distinguishable (Table~\ref{tab:paired}). As pre-registered, C8 remains the primary model and the test ranking is descriptive. Test AP was lower than mean CV AP for every configuration: by 0.016--0.050 for the ensembles and by about 0.07 for LR. With only 95 test frauds, the AP intervals are 0.14--0.21 wide.
+
+\begin{table*}[t]
+\caption{Main test evaluation (56{,}746 rows, 95 frauds); stratified bootstrap 95\% CIs, 50{,}000 resamples; threshold metrics at the frozen OOF threshold $t^*$}
+\label{tab:testres}
+\centering
+\footnotesize
+\begin{tabular}{@{}lllcccccc c@{}}
+\toprule
+\textbf{ID} & \textbf{Classifier} & \textbf{Strategy} & \textbf{AP (PR-AUC) [95\% CI]} & \textbf{ROC-AUC [95\% CI]} & \textbf{Precision} & \textbf{Recall} & \textbf{F1 [95\% CI]} & \textbf{MCC} & \textbf{TP/FP/FN} \\
+\midrule
+C1 & LR & None & 0.688 [0.590, 0.786] & 0.958 [0.930, 0.981] & 0.828 & 0.758 & 0.791 [0.724, 0.851] & 0.792 & 72/15/23 \\
+C2 & LR & CW & 0.672 [0.568, 0.779] & 0.966 [0.939, 0.987] & 0.857 & 0.758 & 0.804 [0.739, 0.865] & 0.806 & 72/12/23 \\
+C3 & LR & SMOTE & 0.689 [0.589, 0.791] & 0.965 [0.941, 0.985] & 0.830 & 0.768 & 0.798 [0.732, 0.857] & 0.798 & 73/15/22 \\
+C4 & RF & None & 0.787 [0.705, 0.864] & 0.965 [0.936, 0.987] & 0.922 & 0.747 & 0.826 [0.760, 0.883] & 0.830 & 71/6/24 \\
+C5 & RF & CW & 0.808 [0.728, 0.881] & 0.934 [0.896, 0.966] & 0.959 & 0.737 & 0.833 [0.768, 0.890] & 0.840 & 70/3/25 \\
+C6 & RF & SMOTE & 0.819 [0.740, 0.891] & 0.963 [0.934, 0.987] & 0.960 & 0.758 & 0.847 [0.785, 0.900] & 0.853 & 72/3/23 \\
+C7 & XGB & None & 0.835 [0.763, 0.902] & 0.975 [0.956, 0.990] & 0.949 & 0.779 & 0.855 [0.795, 0.908] & 0.859 & 74/4/21 \\
+\textbf{C8} & XGB & CW & \textbf{0.827 [0.750, 0.897]} & 0.974 [0.953, 0.991] & 0.960 & 0.758 & 0.847 [0.785, 0.902] & 0.853 & 72/3/23 \\
+C9 & XGB & SMOTE & 0.819 [0.743, 0.889] & 0.973 [0.952, 0.989] & 0.986 & 0.726 & 0.836 [0.769, 0.891] & 0.846 & 69/1/26 \\
+\bottomrule
+\end{tabular}\\[2pt]
+\parbox{0.95\textwidth}{\scriptsize CW: class weighting. Bold: primary model (selected by training-only CV). Precision, recall, and MCC intervals are in the supplementary \texttt{bootstrap\_ci.json}. At the reference threshold 0.5, F1 was lower than at $t^*$ for 7 of 9 configurations (exceptions: C4 and C8).}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/test_pr_curves.pdf}
+\caption{Precision--recall curves on the test set, grouped by classifier; dots mark the frozen OOF thresholds $t^*$; the dashed line is the fraud prevalence (0.0017).}
+\label{fig:pr}
+\end{figure*}
+
+\subsection{Pre-Specified Paired Comparisons (RQ1, RQ2)}
+Table~\ref{tab:paired} lists the 18 pre-specified AP differences, computed on shared bootstrap resamples. A difference is called distinguishable only if its Bonferroni-adjusted (99.72\%) interval excludes zero.
+\begin{itemize}
+\item \textbf{RQ1.} Seven of the nine classifier comparisons are distinguishable. Random Forest and XGBoost each exceed LR under every strategy, by 0.099 to 0.155. XGBoost exceeds Random Forest only without resampling ($+0.048$, adjusted CI $[+0.008, +0.106]$). With class weighting or SMOTE, the two ensembles are not distinguishable.
+\item \textbf{RQ2.} None of the nine strategy comparisons is distinguishable. The point estimates differ in direction between classifiers: they are positive for Random Forest ($+0.011$ to $+0.031$) and negative for XGBoost ($-0.016$ to $-0.008$). Every interval nevertheless contains zero, so no interaction is claimed. Only RF SMOTE versus none has an unadjusted 95\% interval that excludes zero, $[+0.001, +0.066]$, which the pre-specified rule does not count.
+\end{itemize}
+
+\begin{table}[t]
+\caption{The 18 pre-specified paired comparisons: $\Delta$AP $=$ AP(first) $-$ AP(second); 50{,}000 paired stratified bootstrap resamples}
+\label{tab:paired}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Comparison} & \textbf{$\Delta$AP} & \textbf{95\% CI} & \textbf{Bonferroni CI} & \textbf{Dist.} \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{RQ1: classifiers within each strategy}} \\
+RF$-$LR (none) & $+0.099$ & $[+0.036, +0.164]$ & $[+0.009, +0.200]$ & \textbf{yes} \\
+XGB$-$LR (none) & $+0.147$ & $[+0.078, +0.218]$ & $[+0.049, +0.258]$ & \textbf{yes} \\
+XGB$-$RF (none) & $+0.048$ & $[+0.019, +0.083]$ & $[+0.008, +0.106]$ & \textbf{yes} \\
+RF$-$LR (CW) & $+0.136$ & $[+0.058, +0.210]$ & $[+0.023, +0.248]$ & \textbf{yes} \\
+XGB$-$LR (CW) & $+0.155$ & $[+0.078, +0.230]$ & $[+0.044, +0.271]$ & \textbf{yes} \\
+XGB$-$RF (CW) & $+0.019$ & $[-0.003, +0.043]$ & $[-0.015, +0.058]$ & no \\
+RF$-$LR (SMOTE) & $+0.130$ & $[+0.057, +0.203]$ & $[+0.026, +0.244]$ & \textbf{yes} \\
+XGB$-$LR (SMOTE) & $+0.130$ & $[+0.055, +0.204]$ & $[+0.022, +0.249]$ & \textbf{yes} \\
+XGB$-$RF (SMOTE) & $+0.000$ & $[-0.024, +0.029]$ & $[-0.036, +0.047]$ & no \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{RQ2: strategies within each classifier}} \\
+CW$-$none (LR) & $-0.016$ & $[-0.049, +0.017]$ & $[-0.068, +0.034]$ & no \\
+SMOTE$-$none (LR) & $+0.001$ & $[-0.020, +0.023]$ & $[-0.032, +0.035]$ & no \\
+SMOTE$-$CW (LR) & $+0.017$ & $[-0.009, +0.046]$ & $[-0.026, +0.062]$ & no \\
+CW$-$none (RF) & $+0.020$ & $[-0.003, +0.049]$ & $[-0.013, +0.067]$ & no \\
+SMOTE$-$none (RF) & $+0.031$ & $[+0.001, +0.066]$ & $[-0.014, +0.087]$ & no \\
+SMOTE$-$CW (RF) & $+0.011$ & $[-0.011, +0.033]$ & $[-0.026, +0.045]$ & no \\
+CW$-$none (XGB) & $-0.008$ & $[-0.027, +0.007]$ & $[-0.040, +0.015]$ & no \\
+SMOTE$-$none (XGB) & $-0.016$ & $[-0.038, +0.001]$ & $[-0.052, +0.009]$ & no \\
+SMOTE$-$CW (XGB) & $-0.008$ & $[-0.031, +0.017]$ & $[-0.043, +0.032]$ & no \\
+\bottomrule
+\end{tabular}\\[2pt]
+\parbox{0.95\columnwidth}{\scriptsize CW: class weighting. Bonferroni level $1-0.05/18$. ``Dist.'': adjusted interval excludes 0. Monte Carlo check: adjusted bounds computed on two halves of 25{,}000 resamples differ by at most 0.0044.}
+\end{table}
+
+\subsection{RQ3: Contamination Demonstration}
+Table~\ref{tab:rq3} and Fig.~\ref{fig:rq3} summarise the five seeds per configuration. All count and row-separation assertions passed for the 15 arm pairs. At seed 42, Arm~A reproduced the main experiment's synthetic rows and test predictions exactly (maximum absolute difference $1.1\times10^{-16}$), so Arm~A is the valid main-experiment procedure. The direction and size of $\Delta$ depended on the classifier.
+\begin{itemize}
+\item \textbf{Tree ensembles.} For RF and XGBoost with SMOTE, the contaminated procedure raised test AP by a mean of $+0.162$ and $+0.175$, to 0.97--0.99. Every per-seed 95\% interval excluded zero. The increase came almost entirely from recall at the frozen threshold: 90--93 of the 95 test frauds were detected instead of 69--72, with at most one extra false positive.
+\item \textbf{Logistic Regression.} With SMOTE, $\Delta$ was negligible (mean $-0.001$); all five intervals contained zero.
+\end{itemize}
+The ensemble effects are 13--27 times the seed-to-seed spread of valid Arm~A AP, and larger than every valid difference in Table~\ref{tab:paired}. Arm~L values are a contaminated procedure, not a valid performance estimate. They appear only in this subsection and play no part in model selection or in the main results.
+
+\begin{table}[t]
+\caption{RQ3: test AP of the valid (A) and contaminated (L) SMOTE procedures, five seeds}
+\label{tab:rq3}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.4pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\textbf{ID} & \textbf{AP$_A$} & \textbf{AP$_L$} & \textbf{Mean $\Delta$} & \textbf{Range of $\Delta$} & \textbf{CI excl.\ 0} & \textbf{Mean $\Delta$Rec.} \\
+\midrule
+C3 & 0.688 & 0.687$^\dagger$ & $-0.001$ & $[-0.003, -0.001]$ & 0/5 & $-0.008$ \\
+C6 & 0.818 & 0.980$^\dagger$ & $+0.162$ & $[+0.148, +0.174]$ & 5/5 & $+0.219$ \\
+C9 & 0.815 & 0.990$^\dagger$ & $+0.175$ & $[+0.168, +0.182]$ & 5/5 & $+0.225$ \\
+\bottomrule
+\end{tabular}\\[2pt]
+\parbox{0.95\columnwidth}{\scriptsize AP values are means over seeds 42--46; $\Delta=\mathrm{AP}_L-\mathrm{AP}_A$; CIs from a paired stratified bootstrap (50{,}000 resamples); $\Delta$Rec.\ at Arm~A's $t^*$. $^\dagger$Contaminated procedure -- not a valid performance estimate.}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/rq3_delta_ap.pdf}
+\caption{RQ3: $\Delta$AP per SMOTE seed with paired 95\% bootstrap intervals; the dashed line is the five-seed mean. Arm~L is a contaminated procedure, not a valid performance estimate.}
+\label{fig:rq3}
+\end{figure*}
+
+\subsection{Discussion}
+\textit{Classifier choice (RQ1, H1).} The leakage-free comparison supports H1. Both tree ensembles ranked fraud cases distinguishably better than LR, whichever imbalance strategy was used. XGBoost and Random Forest were close: their difference was distinguishable only without resampling. Rankings on this dataset differ between studies, with XGBoost ahead of RF in AUPRC in~\cite{leevy2023} but the two nearly equal in~\cite{andradearenas2025}. Our paired intervals suggest that, at this test-set size, such ensemble rankings are often within sampling uncertainty. Absolute values are not directly comparable across studies, because their protocols, splits, and duplicate handling differ.
+
+\textit{Imbalance strategy (RQ2, H2).} Class weighting and SMOTE did not change PR-AUC distinguishably for any classifier, so H2 is not supported at the pre-specified level. The opposite-signed point estimates for RF and XGBoost are hypothesis-generating only. This is consistent with reports that imbalance corrections need not improve discrimination~\cite{vandengoorbergh2022}, and that their benefit depends on the learner and the data~\cite{dalpozzolo2015when}. The strategies did change the probability scale. Class-weighted LR concentrated scores near 1, giving $t^*=0.999999$ (1{,}476 alerts at threshold 0.5 against 84 at $t^*$). This shows why thresholds must be selected on training data, as threshold optimisation studies on this dataset also stress~\cite{leevy2023}.
+
+\textit{Primary model in practice.} C8 flagged about 0.13\% of test transactions and missed 23 of 95 frauds. Its precision of 0.96 matches settings where investigators can review only a limited number of alerts~\cite{dalpozzolo2018realistic}; recall, however, is the main remaining weakness. The interval widths show how much uncertainty 95 test frauds leave, even for the best configuration.
+
+\textit{Contamination (RQ3).} Letting the 95 test frauds into SMOTE's minority seed pool inflated the measured PR-AUC of both tree ensembles to 0.97--0.99. The classifier settings, the number of synthetic samples, and the real training and test rows were held fixed, but the seed pool and therefore the synthetic distribution and neighbour structure changed. That apparent gain is larger than any valid comparison in this study, while the linear model was unaffected. This agrees with the near-perfect scores reported for SMOTE-before-split pipelines on the same data~\cite{hayat2025}, and with the general warnings about oversampling before evaluation~\cite{santos2018,kapoor2023}. It adds a matched, same-test-rows measurement of how large the inflation can be. A plausible reading is that synthetic points interpolated towards test frauds create small fraud regions around exactly the rows later scored. Flexible, locally adaptive learners can fit such regions, whereas a single linear boundary cannot. The design does not separate this from the accompanying change in the synthetic distribution and neighbour structure, so we do not claim it as the cause. The practical lesson is procedural: on this dataset, one oversampling step fitted on the wrong rows changed the headline metric more than any modelling choice we compared.
+
+% =====================================================================
+\section{Limitations}
+\begin{itemize}
+\item \textbf{One small, short dataset.} The study uses a single public dataset covering two days, so the split is random and stratified rather than time-based. Concept drift is not tested, and V1--V28 are anonymised.
+\item \textbf{Few test frauds.} The test set has only 95 frauds, so the intervals are wide (AP width 0.14--0.21) and differences of a few hundredths cannot be resolved.
+\item \textbf{Bootstrap scope.} The intervals capture test-set sampling only, not training variability: each configuration is one fitted model.
+\item \textbf{Tuning budget.} The fixed grid favours fairness and feasibility over maximal tuning, and Random Forest uses 100 trees.
+\item \textbf{Threshold transfer.} OOF thresholds were applied to models refitted on all training data. C2's threshold, close to 1, makes its AP sensitive to score differences of about $10^{-16}$ (about $10^{-5}$ in AP).
+\item \textbf{RQ3 scope.} The RQ3 difference reflects a contaminated procedure, not a pure leakage effect: Arm~L also changes the synthetic-sample distribution and neighbour structure, and it reuses Arm~A's threshold. RQ3 uses five SMOTE seeds, one contamination type, one SMOTE ratio ($r=0.1$), and one fixed setting per classifier. The optional descriptive SMOTE-before-split example was not run.
+\end{itemize}
+
+% =====================================================================
+\section{Conclusion and Future Work}
+Under a leakage-free protocol with training-only selection and a single main evaluation of the nine valid models on a locked test set, both tree ensembles detected credit card fraud distinguishably better than Logistic Regression on the ULB dataset. Neither class weighting nor SMOTE changed PR-AUC distinguishably for any classifier. The primary model, class-weighted XGBoost chosen by cross-validation, reached a test PR-AUC of 0.827 (95\% CI 0.750--0.897) with 72 of 95 frauds detected at 3 false alarms. A separate, matched contamination demonstration on the same test rows showed that adding test frauds to SMOTE's minority seed pool can inflate the measured PR-AUC of tree ensembles by about 0.16--0.17 on identical test rows, more than any valid difference observed. Results that oversample before the train/test split should therefore not be compared with leakage-free ones. Future work includes time-ordered evaluation and concept drift, larger or multiple fraud datasets, cost-based thresholds, calibration, and RQ3 variants that separate the effect of the synthetic distribution from test-case information.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

@@ -1,0 +1,25 @@
+{
+ "config": "C3",
+ "seed": 45,
+ "N": 22282,
+ "integrity": {
+  "seed": 45,
+  "N": 22282,
+  "n_real_rows": 226980,
+  "n_real_frauds": 378,
+  "n_test_fraud_seeds_L": 95,
+  "rows_per_arm": 249262,
+  "frauds_per_arm": 22660,
+  "real_rows_identical": true,
+  "synthetic_all_label_1": true,
+  "test_frauds_not_training_rows": true,
+  "syn_A_sha256": "4e8638feb8e639441e6c2fa405f233fead00c041c631be98ffd8c9494b065e3d",
+  "syn_L_sha256": "9053e194d12e654f65b77e69a5755f0e291b3e63f8cbb7ce8106b3eef49560af",
+  "real_rows_sha256": "c44fe202e31650b464069f7b736720674b5a74e9e93e99b55c1f5d50eac2e2c1",
+  "config": "C3"
+ },
+ "fit_seconds_A": 1.06,
+ "pred_sha256_A": "ac7a620c7798dca0f994bf4947cff64a444de3d8805e2c1bc5188fcc32cc9cda",
+ "fit_seconds_L": 0.78,
+ "pred_sha256_L": "d552fec49afd7f5d27314a788a118b8b76905a5bf5b3e104bc4c34878bcc0ede"
+}

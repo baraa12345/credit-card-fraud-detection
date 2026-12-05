@@ -1,0 +1,50 @@
+{
+  "phase": 2,
+  "completed_at": "2026-12-05T00:09:41",
+  "imbalance_ratio": 577.9,
+  "baseline_accuracy_%": 99.827,
+  "amount_median_legit": 22.0,
+  "amount_median_fraud": 9.25,
+  "amount_mean_legit": 88.29,
+  "amount_mean_fraud": 122.21,
+  "amount_max": 25691.16,
+  "time_span_hours": 48.0,
+  "peak_fraud_rate_hour_of_day": 2,
+  "peak_fraud_rate_%": 1.713,
+  "top_features_by_KS": {
+    "V14": 0.843,
+    "V10": 0.804,
+    "V12": 0.784,
+    "V4": 0.766,
+    "V11": 0.756,
+    "V17": 0.745,
+    "V3": 0.704,
+    "V16": 0.687,
+    "V7": 0.661,
+    "V2": 0.633
+  },
+  "max_abs_corr_between_V_features": 2.321486470875369e-14,
+  "top_balanced_corr_with_class": {
+    "V14": 0.749,
+    "V4": 0.713,
+    "V11": 0.685,
+    "V12": 0.682,
+    "V10": 0.628,
+    "V16": 0.598
+  },
+  "rows_with_any_outlier_%": {
+    "legit": 48.5,
+    "fraud": 97.0
+  },
+  "figures": [
+    "phase2_01_class_distribution.png",
+    "phase2_02_amount_by_class.png",
+    "phase2_03_time_patterns.png",
+    "phase2_04_v_feature_distributions.png",
+    "phase2_05_feature_separation_ks.png",
+    "phase2_06_correlation_matrix.png",
+    "phase2_07_correlation_with_class.png",
+    "phase2_08_outliers_top_features.png"
+  ],
+  "fraud_amount_eq_1_euro_%": 23.0
+}

@@ -1,0 +1,156 @@
+{
+  "phase": 3,
+  "completed_at": "2026-12-05T00:36:57",
+  "random_state": 42,
+  "raw_file": {
+    "path": "data/raw/creditcard.csv",
+    "sha256": "76274b691b16a6c49d3f159c883398e03ccd6d1ee12d9d8ee38f4b4b98551a89",
+    "rows": 284807,
+    "columns": 31,
+    "fraud": 492
+  },
+  "duplicates": {
+    "removed": 1081,
+    "removed_legitimate": 1062,
+    "removed_fraud": 19,
+    "method": "DataFrame.drop_duplicates(keep='first') before split"
+  },
+  "after_dedup": {
+    "rows": 283726,
+    "columns": 31,
+    "fraud": 473,
+    "legitimate": 283253,
+    "fraud_%": 0.1667
+  },
+  "features": {
+    "count": 30,
+    "names": [
+      "Time",
+      "V1",
+      "V2",
+      "V3",
+      "V4",
+      "V5",
+      "V6",
+      "V7",
+      "V8",
+      "V9",
+      "V10",
+      "V11",
+      "V12",
+      "V13",
+      "V14",
+      "V15",
+      "V16",
+      "V17",
+      "V18",
+      "V19",
+      "V20",
+      "V21",
+      "V22",
+      "V23",
+      "V24",
+      "V25",
+      "V26",
+      "V27",
+      "V28",
+      "Amount"
+    ],
+    "target": "Class",
+    "dropped": [],
+    "engineered": [],
+    "note": "All 30 original features kept; no hour_of_day feature (start time unconfirmed)."
+  },
+  "split": {
+    "method": "train_test_split(stratify=y)",
+    "test_size": 0.2,
+    "train": {
+      "X_shape": [
+        226980,
+        30
+      ],
+      "legitimate": 226602,
+      "fraud": 378,
+      "fraud_%": 0.1665
+    },
+    "test": {
+      "X_shape": [
+        56746,
+        30
+      ],
+      "legitimate": 56651,
+      "fraud": 95,
+      "fraud_%": 0.1674
+    }
+  },
+  "scaling": {
+    "scaler": "RobustScaler",
+    "columns": [
+      "Time",
+      "Amount"
+    ],
+    "fitted_on": "X_train only",
+    "train_median_center": {
+      "Time": 84816.0,
+      "Amount": 22.08
+    },
+    "train_iqr_scale": {
+      "Time": 85122.5,
+      "Amount": 72.16
+    },
+    "unscaled_columns": "V1–V28 (already PCA-centred)",
+    "saved_to": "models/robust_scaler.joblib"
+  },
+  "not_applied": [
+    "outlier removal",
+    "SMOTE / oversampling",
+    "undersampling",
+    "feature selection"
+  ],
+  "leakage_checks": {
+    "1. No row_id appears in both train and test": true,
+    "2. Train + test = all de-duplicated rows (none lost)": true,
+    "3. No identical transaction in both train and test": true,
+    "4. No duplicates left in the de-duplicated data": true,
+    "5. Target 'Class' is not among the features": true,
+    "6. Scaler centre = TRAIN medians": true,
+    "7. Scaler scale = TRAIN IQRs": true,
+    "8. Scaler centre ≠ TEST medians (test not used)": true,
+    "9. Train fraud % ≈ test fraud % (stratified, ±0.01pp)": true,
+    "10. V1–V28 unchanged by preprocessing": true,
+    "11. No missing values after preprocessing": true,
+    "12. No resampling applied (train fraud count = original split)": true
+  },
+  "shared_identical_rows_train_test": 0,
+  "all_checks_passed": true,
+  "output_files": {
+    "train_scaled.csv": {
+      "rows": 226980,
+      "columns_incl_class": 31,
+      "fraud": 378,
+      "reload_identical": true,
+      "sha256": "59a9325d7bc6c8312b1f6ff55ee12d8b7929db971f48890c647b2c020bd66110"
+    },
+    "test_scaled.csv": {
+      "rows": 56746,
+      "columns_incl_class": 31,
+      "fraud": 95,
+      "reload_identical": true,
+      "sha256": "bd3d56d4cf16ec1e36b4f5253d75a5896f1e9994ac31edbc82a35e044264f4c8"
+    },
+    "train_unscaled.csv": {
+      "rows": 226980,
+      "columns_incl_class": 31,
+      "fraud": 378,
+      "reload_identical": true,
+      "sha256": "311d65e2b50ae4efebec576d342573efdd9a62a435d034d91166566f5966feb2"
+    },
+    "test_unscaled.csv": {
+      "rows": 56746,
+      "columns_incl_class": 31,
+      "fraud": 95,
+      "reload_identical": true,
+      "sha256": "1981edd7d9d143de0499277ce30fffd5a81414e9a062490deb39ad1e21896d3f"
+    }
+  }
+}

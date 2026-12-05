@@ -1,0 +1,19 @@
+{
+ "config_hash": "9061d3227e998571027be5dc857d89727aa89524eb6da509080d4f2e017f0b76",
+ "data_sha256": "311d65e2b50ae4efebec576d342573efdd9a62a435d034d91166566f5966feb2",
+ "folds_sha256": "c4938fa006a0a62ed00752d44a60ef041678267c78b1a8570bd833e4c3f2c83f",
+ "real_data": true,
+ "started": "2026-12-05T02:43:17",
+ "resumed": 1,
+ "drop_ratios": [],
+ "deviations": [],
+ "runtime_projection": {
+  "probe_seconds": {
+   "LR": 0.353,
+   "RF": 43.837,
+   "XGB": 2.64
+  },
+  "projected_hours": 1.715,
+  "limit_hours": 8.0
+ }
+}

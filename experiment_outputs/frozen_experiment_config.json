@@ -1,0 +1,76 @@
+{
+  "_comment": "CS4082 fraud detection - main experiment configuration (Methodology v2.1). Do not edit after training starts: the config hash is checked on resume.",
+  "methodology_version": "2.1",
+  "random_state": 42,
+  "authorized_to_train_on_real_data": true,
+  "paths": {
+    "project_root": "..",
+    "train_file": "data/processed/train_unscaled.csv",
+    "test_file": "data/processed/test_unscaled.csv",
+    "phase3_summary": "reports/phase3_summary.json",
+    "raw_file": "data/raw/creditcard.csv",
+    "output_dir": "experiment_outputs"
+  },
+  "data": {
+    "id_column": "row_id",
+    "target": "Class",
+    "scaled_columns": ["Time", "Amount"],
+    "expected_train_rows": 226980,
+    "expected_train_frauds": 378,
+    "expected_n_features": 30
+  },
+  "cv": {"n_splits": 5, "shuffle": true, "random_state": 42},
+  "classifiers": {
+    "LR": {
+      "_note": "L2 penalty expressed as l1_ratio=0 (scikit-learn 1.9 deprecates penalty='l2'; identical fit, verified)",
+      "fixed": {"l1_ratio": 0.0, "solver": "lbfgs", "max_iter": 5000, "random_state": 42},
+      "grid_simplest_first": [{"C": 0.01}, {"C": 0.1}, {"C": 1}, {"C": 10}]
+    },
+    "RF": {
+      "fixed": {"n_estimators": 100, "max_features": "sqrt", "n_jobs": -1, "random_state": 42},
+      "grid_simplest_first": [
+        {"max_depth": 12, "min_samples_leaf": 5},
+        {"max_depth": 12, "min_samples_leaf": 1},
+        {"max_depth": null, "min_samples_leaf": 5},
+        {"max_depth": null, "min_samples_leaf": 1}
+      ]
+    },
+    "XGB": {
+      "fixed": {"n_estimators": 300, "subsample": 0.8, "colsample_bytree": 0.8, "tree_method": "hist", "random_state": 42, "n_jobs": -1},
+      "grid_simplest_first": [
+        {"max_depth": 3, "learning_rate": 0.05},
+        {"max_depth": 3, "learning_rate": 0.1},
+        {"max_depth": 6, "learning_rate": 0.05},
+        {"max_depth": 6, "learning_rate": 0.1}
+      ]
+    }
+  },
+  "smote": {"k_neighbors": 5, "random_state": 42, "ratios_simplest_first": [0.1, 0.5, 1.0]},
+  "configurations": {
+    "C1": {"classifier": "LR",  "strategy": "none"},
+    "C2": {"classifier": "LR",  "strategy": "class_weight"},
+    "C3": {"classifier": "LR",  "strategy": "smote"},
+    "C4": {"classifier": "RF",  "strategy": "none"},
+    "C5": {"classifier": "RF",  "strategy": "class_weight"},
+    "C6": {"classifier": "RF",  "strategy": "smote"},
+    "C7": {"classifier": "XGB", "strategy": "none"},
+    "C8": {"classifier": "XGB", "strategy": "class_weight"},
+    "C9": {"classifier": "XGB", "strategy": "smote"}
+  },
+  "selection": {
+    "metric": "average_precision",
+    "tie_tolerance": 0.001,
+    "primary_strategy_order": ["none", "class_weight", "smote"],
+    "primary_classifier_order": ["LR", "RF", "XGB"]
+  },
+  "threshold": {"criterion": "max_oof_f1", "tie_break": "higher_threshold", "reference_threshold": 0.5},
+  "runtime_guard": {
+    "max_projected_hours": 8.0,
+    "fallback": "drop SMOTE ratio 1.0 for C3, C6 and C9 together; record as deviation"
+  },
+  "reproducibility": {
+    "prob_abs_tolerance": 1e-6,
+    "metric_abs_tolerance": 1e-4,
+    "note": "Exact match required for input hashes; exact outputs in the same environment once determinism is established; tolerances across environments."
+  }
+}

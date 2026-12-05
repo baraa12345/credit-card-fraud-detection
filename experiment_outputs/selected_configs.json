@@ -1,0 +1,185 @@
+{
+ "created": "2026-12-05T04:29:25",
+ "source": "training cross-validation only",
+ "input_validation": {
+  "plan": "full",
+  "candidates": 60,
+  "records": 300,
+  "unique_candidate_folds": 300
+ },
+ "selected": {
+  "C1": {
+   "candidate_id": "C1_k01",
+   "classifier": "LR",
+   "strategy": "none",
+   "params": {
+    "C": 0.1
+   },
+   "smote_ratio": null,
+   "cv_mean_ap": 0.7552606627714779,
+   "cv_sd_ap": 0.0337162812927367,
+   "cv_mean_roc_auc": 0.9789187417803836,
+   "tie_break_used": false,
+   "highest_mean_candidate": "C1_k01",
+   "candidates_within_tolerance": [
+    "C1_k01"
+   ]
+  },
+  "C2": {
+   "candidate_id": "C2_k02",
+   "classifier": "LR",
+   "strategy": "class_weight",
+   "params": {
+    "C": 1
+   },
+   "smote_ratio": null,
+   "cv_mean_ap": 0.7395705142987119,
+   "cv_sd_ap": 0.02992928923591817,
+   "cv_mean_roc_auc": 0.9814847663541343,
+   "tie_break_used": false,
+   "highest_mean_candidate": "C2_k02",
+   "candidates_within_tolerance": [
+    "C2_k02",
+    "C2_k03"
+   ]
+  },
+  "C3": {
+   "candidate_id": "C3_k03",
+   "classifier": "LR",
+   "strategy": "smote",
+   "params": {
+    "C": 0.1
+   },
+   "smote_ratio": 0.1,
+   "cv_mean_ap": 0.7554526392457752,
+   "cv_sd_ap": 0.02710516956174854,
+   "cv_mean_roc_auc": 0.9801119406731301,
+   "tie_break_used": true,
+   "highest_mean_candidate": "C3_k09",
+   "candidates_within_tolerance": [
+    "C3_k03",
+    "C3_k06",
+    "C3_k09"
+   ]
+  },
+  "C4": {
+   "candidate_id": "C4_k01",
+   "classifier": "RF",
+   "strategy": "none",
+   "params": {
+    "max_depth": 12,
+    "min_samples_leaf": 1
+   },
+   "smote_ratio": null,
+   "cv_mean_ap": 0.8373601726934117,
+   "cv_sd_ap": 0.03484594222377752,
+   "cv_mean_roc_auc": 0.9779951312960715,
+   "tie_break_used": false,
+   "highest_mean_candidate": "C4_k01",
+   "candidates_within_tolerance": [
+    "C4_k01"
+   ]
+  },
+  "C5": {
+   "candidate_id": "C5_k03",
+   "classifier": "RF",
+   "strategy": "class_weight",
+   "params": {
+    "max_depth": null,
+    "min_samples_leaf": 1
+   },
+   "smote_ratio": null,
+   "cv_mean_ap": 0.8353114166327658,
+   "cv_sd_ap": 0.034167910114505026,
+   "cv_mean_roc_auc": 0.9552357636659006,
+   "tie_break_used": false,
+   "highest_mean_candidate": "C5_k03",
+   "candidates_within_tolerance": [
+    "C5_k03"
+   ]
+  },
+  "C6": {
+   "candidate_id": "C6_k06",
+   "classifier": "RF",
+   "strategy": "smote",
+   "params": {
+    "max_depth": null,
+    "min_samples_leaf": 5
+   },
+   "smote_ratio": 0.1,
+   "cv_mean_ap": 0.8474119253192882,
+   "cv_sd_ap": 0.03281117912748135,
+   "cv_mean_roc_auc": 0.9775764887410819,
+   "tie_break_used": true,
+   "highest_mean_candidate": "C6_k07",
+   "candidates_within_tolerance": [
+    "C6_k06",
+    "C6_k07"
+   ]
+  },
+  "C7": {
+   "candidate_id": "C7_k03",
+   "classifier": "XGB",
+   "strategy": "none",
+   "params": {
+    "learning_rate": 0.1,
+    "max_depth": 6
+   },
+   "smote_ratio": null,
+   "cv_mean_ap": 0.8516026549992759,
+   "cv_sd_ap": 0.02963635221195192,
+   "cv_mean_roc_auc": 0.9821544759439188,
+   "tie_break_used": false,
+   "highest_mean_candidate": "C7_k03",
+   "candidates_within_tolerance": [
+    "C7_k03"
+   ]
+  },
+  "C8": {
+   "candidate_id": "C8_k02",
+   "classifier": "XGB",
+   "strategy": "class_weight",
+   "params": {
+    "learning_rate": 0.05,
+    "max_depth": 6
+   },
+   "smote_ratio": null,
+   "cv_mean_ap": 0.8577766534964667,
+   "cv_sd_ap": 0.03371139442339845,
+   "cv_mean_roc_auc": 0.9831984940888934,
+   "tie_break_used": false,
+   "highest_mean_candidate": "C8_k02",
+   "candidates_within_tolerance": [
+    "C8_k02",
+    "C8_k03"
+   ]
+  },
+  "C9": {
+   "candidate_id": "C9_k09",
+   "classifier": "XGB",
+   "strategy": "smote",
+   "params": {
+    "learning_rate": 0.1,
+    "max_depth": 6
+   },
+   "smote_ratio": 0.1,
+   "cv_mean_ap": 0.853144869075779,
+   "cv_sd_ap": 0.033760886037612056,
+   "cv_mean_roc_auc": 0.9779739359784099,
+   "tie_break_used": false,
+   "highest_mean_candidate": "C9_k09",
+   "candidates_within_tolerance": [
+    "C9_k09"
+   ]
+  }
+ },
+ "primary_model": {
+  "config_id": "C8",
+  "cv_mean_ap": 0.8577766534964667,
+  "tied_configs": [
+   "C8"
+  ],
+  "tie_break_used": false,
+  "rule": "highest mean CV AP; ties within 0.001 -> strategy order none, class_weight, smote, then classifier order LR, RF, XGB"
+ }
+}

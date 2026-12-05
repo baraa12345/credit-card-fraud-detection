@@ -1,0 +1,67 @@
+{
+ "stage": "RQ3_DONE",
+ "frozen_hashes": {
+  "selected_configs.json": "511673a0697981c0c7d57a8d2df8fa31edac982a474484dd06290889365ec895",
+  "thresholds.json": "c69700148ad6e52b1e3f5b69aa601fcba59d0e5994cc53bb0b6684cbe1013617",
+  "models/final_C1.joblib": "57ebcc152a1647758be02f9fbf3e86d51e0a9bce8dc9e8056c5b22027089e6c5",
+  "models/final_C2.joblib": "c1605bf7150d2febbf7f2bb3f8ff0af6371ac419391bc5c818bbb428e96c6a97",
+  "models/final_C3.joblib": "ccb74e81b4e0ace5ef055612c404072533ae34809923d6b235149b63a5034474",
+  "models/final_C4.joblib": "651b566bf3ad438c1b0855fa5b5e2f9cb2e592c555c1814cab55bfb28df2e367",
+  "models/final_C5.joblib": "ddf13ddc7349e37ae2099ed6b83e82871a3c2f3859cc902ce85e4d6c0ab99995",
+  "models/final_C6.joblib": "d4fe17910482d35f288fedcb81c771ddac31b4060358a72a4b97e4f1477679ab",
+  "models/final_C7.joblib": "024f5c03a2ed6a8bf80480fd956d4eac110cbc6d61a2f8f3c576438837d30c24",
+  "models/final_C8.joblib": "0ec8f0495822afbb371bfefcfba40ee9515f86c613dac1799becb7bef13b90dd",
+  "models/final_C9.joblib": "a8313a50c6b37871040a5f68adc0f95e8102fe2778ae7eae4a5708ea53b88eee",
+  "final_models.json": "0ae68d3ad1f41a8f59f4823a58a5dac12c743db5c120a1f73eb83a8cc05bceee",
+  "frozen_experiment_config.json": "85869cdf955ba0f7dfa1825dc598df2797acb1b7edbb1de610396f03e973257c",
+  "environment_final.json": "6d83c4bc9da366d3070c9efccaf02304ae18d5a0b11d1df672508284f2ab181e",
+  "cv_results.csv": "68934781e1ae5065e16407b629e60ba7485a9e45cd5114f2dd795112f18f65be",
+  "candidate_summary.csv": "c89141e5ed83bf9d9cfbff088fe263350bf044790ca339e0db565573b1a97bf5",
+  "oof_predictions.npz": "15eb6d2330b1af2319fbe8dcb24a18a65707fc6b76538888431802bb6974f64b",
+  "run_state.json": "573fee39aadbb61894bd41f14b444e2b36758fdb015c355fc824bc0dd2d2dae9",
+  "cv_folds.csv": "20f1dfbebfeee92e7264b699b9fe449168858edc44313e7464b36f07baa7e9a6"
+ },
+ "main_output_hashes": {
+  "test_predictions.csv": "bd419177184749493739d0e77242208a550a67756cddceb28b9fd734434d99c3",
+  "test_metrics.json": "f08f4296a37e03ea031babd3e00c14f313903bdefd11699ccbf390a8d4251fc0",
+  "bootstrap_ci.json": "a5aafce60bec4d35b33234cf88231124274b44269e2de7cb2bc128eeadfdb9cd",
+  "bootstrap_samples.npz": "bb7986144d826a58ab40cd110e3a7b051c5c347a26d8aec12de01991bbc0fb68",
+  "paired_comparisons.csv": "851abfe97280eebc2bc476804ac9a93f6a13c2ed8ec512425e1390b1d86a6464",
+  "figures/test_confusion_matrices.pdf": "ae61fd9c24a9eb70f06df5cd4cd711f7495297a7e44546da36fa1a0d2739d639",
+  "figures/test_confusion_matrices.png": "29372ef2b99023e7f618d3bd8797b1b24dcb6e02d99d6714ae1461b7a20a7fa0",
+  "figures/test_pr_curves.pdf": "913eca2a6fa0610ef757e192bb5c237495d17f3ca7e0f3d0039f084ce779831b",
+  "figures/test_pr_curves.png": "ac87079786550289ed8da0094216e1d5743389619ed7d417f253de9c4b64f63c",
+  "figures/test_roc_curves.pdf": "84ba70452fb1a143379b657d867cf0c7987efd276742ef5c87bd21ca3d10b5b5",
+  "figures/test_roc_curves.png": "9d757202ae461b395c9977f60328f6aba60a55b95b8f19e8428f0276d8e7f459",
+  "archive/bootstrap_2000/bootstrap_ci.json": "ca40164427936e3e1c085ed97777fb7e4875582fc43c96c258a2f9b1e2797ffe",
+  "archive/bootstrap_2000/paired_comparisons.csv": "101e8dbe9b8bd5dd0046963f537ed2665796bea5e217ff572e5c140fab84771a",
+  "archive/bootstrap_2000/bootstrap_samples.npz": "d759d98d6bd7e3164fcd6ee61f46fa0dc0929c92848a9bfd813ba62ff0c14902"
+ },
+ "main_opened": true,
+ "superseded": [
+  {
+   "time": "2026-12-05T15:39:02",
+   "file": "bootstrap_ci.json",
+   "archived_as": "archive/bootstrap_2000/bootstrap_ci.json",
+   "old_sha256": "ca40164427936e3e1c085ed97777fb7e4875582fc43c96c258a2f9b1e2797ffe",
+   "new_sha256": "a5aafce60bec4d35b33234cf88231124274b44269e2de7cb2bc128eeadfdb9cd",
+   "reason": "Bonferroni tails need more resamples: 2,000 -> 50,000 (same seed/stream; approved 5 Dec 2026)"
+  },
+  {
+   "time": "2026-12-05T15:39:02",
+   "file": "paired_comparisons.csv",
+   "archived_as": "archive/bootstrap_2000/paired_comparisons.csv",
+   "old_sha256": "101e8dbe9b8bd5dd0046963f537ed2665796bea5e217ff572e5c140fab84771a",
+   "new_sha256": "851abfe97280eebc2bc476804ac9a93f6a13c2ed8ec512425e1390b1d86a6464",
+   "reason": "Bonferroni tails need more resamples: 2,000 -> 50,000 (same seed/stream; approved 5 Dec 2026)"
+  },
+  {
+   "time": "2026-12-05T15:39:02",
+   "file": "bootstrap_samples.npz",
+   "archived_as": "archive/bootstrap_2000/bootstrap_samples.npz",
+   "old_sha256": "d759d98d6bd7e3164fcd6ee61f46fa0dc0929c92848a9bfd813ba62ff0c14902",
+   "new_sha256": "bb7986144d826a58ab40cd110e3a7b051c5c347a26d8aec12de01991bbc0fb68",
+   "reason": "Bonferroni tails need more resamples: 2,000 -> 50,000 (same seed/stream; approved 5 Dec 2026)"
+  }
+ ]
+}

@@ -1,0 +1,300 @@
+{
+ "created": "2026-12-05T15:12:10",
+ "test_rows": 56746,
+ "test_frauds": 95,
+ "prevalence": 0.0016741268107003137,
+ "primary_model": "C8",
+ "note": "Primary model chosen by training-only CV before test access; the test ranking below is descriptive and changes no decision.",
+ "descriptive_test_ranking_by_ap": [
+  "C7",
+  "C8",
+  "C9",
+  "C6",
+  "C5",
+  "C4",
+  "C3",
+  "C1",
+  "C2"
+ ],
+ "metrics": {
+  "C1": {
+   "classifier": "LR",
+   "strategy": "none",
+   "candidate_id": "C1_k01",
+   "t_star": 0.06850973128660533,
+   "is_primary": false,
+   "average_precision": 0.6881550670573874,
+   "roc_auc": 0.9583720824364136,
+   "at_t_star": {
+    "threshold": 0.06850973128660533,
+    "precision": 0.8275862068965517,
+    "recall": 0.7578947368421053,
+    "f1": 0.7912087912087912,
+    "mcc": 0.7916416820323026,
+    "tp": 72,
+    "fp": 15,
+    "tn": 56636,
+    "fn": 23
+   },
+   "at_0.5": {
+    "threshold": 0.5,
+    "precision": 0.8461538461538461,
+    "recall": 0.5789473684210527,
+    "f1": 0.6875,
+    "mcc": 0.6995146454017752,
+    "tp": 55,
+    "fp": 10,
+    "tn": 56641,
+    "fn": 40
+   }
+  },
+  "C2": {
+   "classifier": "LR",
+   "strategy": "class_weight",
+   "candidate_id": "C2_k02",
+   "t_star": 0.999999144310805,
+   "is_primary": false,
+   "average_precision": 0.6719386121313643,
+   "roc_auc": 0.9657099006010019,
+   "at_t_star": {
+    "threshold": 0.999999144310805,
+    "precision": 0.8571428571428571,
+    "recall": 0.7578947368421053,
+    "f1": 0.8044692737430168,
+    "mcc": 0.805689109952914,
+    "tp": 72,
+    "fp": 12,
+    "tn": 56639,
+    "fn": 23
+   },
+   "at_0.5": {
+    "threshold": 0.5,
+    "precision": 0.05623306233062331,
+    "recall": 0.8736842105263158,
+    "f1": 0.10566518141311267,
+    "mcc": 0.21808911778829848,
+    "tp": 83,
+    "fp": 1393,
+    "tn": 55258,
+    "fn": 12
+   }
+  },
+  "C3": {
+   "classifier": "LR",
+   "strategy": "smote",
+   "candidate_id": "C3_k03",
+   "t_star": 0.9667966968847617,
+   "is_primary": false,
+   "average_precision": 0.6889361058520663,
+   "roc_auc": 0.9649378605292422,
+   "at_t_star": {
+    "threshold": 0.9667966968847617,
+    "precision": 0.8295454545454546,
+    "recall": 0.7684210526315789,
+    "f1": 0.7978142076502732,
+    "mcc": 0.7980741031418193,
+    "tp": 73,
+    "fp": 15,
+    "tn": 56636,
+    "fn": 22
+   },
+   "at_0.5": {
+    "threshold": 0.5,
+    "precision": 0.40641711229946526,
+    "recall": 0.8,
+    "f1": 0.5390070921985816,
+    "mcc": 0.5692708341213369,
+    "tp": 76,
+    "fp": 111,
+    "tn": 56540,
+    "fn": 19
+   }
+  },
+  "C4": {
+   "classifier": "RF",
+   "strategy": "none",
+   "candidate_id": "C4_k01",
+   "t_star": 0.36567587501249676,
+   "is_primary": false,
+   "average_precision": 0.787488765247029,
+   "roc_auc": 0.9649866356240286,
+   "at_t_star": {
+    "threshold": 0.36567587501249676,
+    "precision": 0.922077922077922,
+    "recall": 0.7473684210526316,
+    "f1": 0.8255813953488372,
+    "mcc": 0.8298902260608708,
+    "tp": 71,
+    "fp": 6,
+    "tn": 56645,
+    "fn": 24
+   },
+   "at_0.5": {
+    "threshold": 0.5,
+    "precision": 0.9857142857142858,
+    "recall": 0.7263157894736842,
+    "f1": 0.8363636363636363,
+    "mcc": 0.8459250924630821,
+    "tp": 69,
+    "fp": 1,
+    "tn": 56650,
+    "fn": 26
+   }
+  },
+  "C5": {
+   "classifier": "RF",
+   "strategy": "class_weight",
+   "candidate_id": "C5_k03",
+   "t_star": 0.44,
+   "is_primary": false,
+   "average_precision": 0.8077765377722586,
+   "roc_auc": 0.9335220542397635,
+   "at_t_star": {
+    "threshold": 0.44,
+    "precision": 0.958904109589041,
+    "recall": 0.7368421052631579,
+    "f1": 0.8333333333333334,
+    "mcc": 0.8403482168680643,
+    "tp": 70,
+    "fp": 3,
+    "tn": 56648,
+    "fn": 25
+   },
+   "at_0.5": {
+    "threshold": 0.5,
+    "precision": 0.9583333333333334,
+    "recall": 0.7263157894736842,
+    "f1": 0.8263473053892215,
+    "mcc": 0.8340675625483596,
+    "tp": 69,
+    "fp": 3,
+    "tn": 56648,
+    "fn": 26
+   }
+  },
+  "C6": {
+   "classifier": "RF",
+   "strategy": "smote",
+   "candidate_id": "C6_k06",
+   "t_star": 0.6483979076479076,
+   "is_primary": false,
+   "average_precision": 0.8187731465509903,
+   "roc_auc": 0.9633976823933056,
+   "at_t_star": {
+    "threshold": 0.6483979076479076,
+    "precision": 0.96,
+    "recall": 0.7578947368421053,
+    "f1": 0.8470588235294118,
+    "mcc": 0.8527722666097993,
+    "tp": 72,
+    "fp": 3,
+    "tn": 56648,
+    "fn": 23
+   },
+   "at_0.5": {
+    "threshold": 0.5,
+    "precision": 0.9,
+    "recall": 0.7578947368421053,
+    "f1": 0.8228571428571428,
+    "mcc": 0.8256334578952425,
+    "tp": 72,
+    "fp": 8,
+    "tn": 56643,
+    "fn": 23
+   }
+  },
+  "C7": {
+   "classifier": "XGB",
+   "strategy": "none",
+   "candidate_id": "C7_k03",
+   "t_star": 0.16790799796581268,
+   "is_primary": false,
+   "average_precision": 0.8352819885330138,
+   "roc_auc": 0.9748876082458711,
+   "at_t_star": {
+    "threshold": 0.16790799796581268,
+    "precision": 0.9487179487179487,
+    "recall": 0.7789473684210526,
+    "f1": 0.8554913294797688,
+    "mcc": 0.8594450109862553,
+    "tp": 74,
+    "fp": 4,
+    "tn": 56647,
+    "fn": 21
+   },
+   "at_0.5": {
+    "threshold": 0.5,
+    "precision": 0.9577464788732394,
+    "recall": 0.7157894736842105,
+    "f1": 0.8192771084337349,
+    "mcc": 0.8277397855196708,
+    "tp": 68,
+    "fp": 3,
+    "tn": 56648,
+    "fn": 27
+   }
+  },
+  "C8": {
+   "classifier": "XGB",
+   "strategy": "class_weight",
+   "candidate_id": "C8_k02",
+   "t_star": 0.8354212045669556,
+   "is_primary": true,
+   "average_precision": 0.8268286222140573,
+   "roc_auc": 0.9743606514122944,
+   "at_t_star": {
+    "threshold": 0.8354212045669556,
+    "precision": 0.96,
+    "recall": 0.7578947368421053,
+    "f1": 0.8470588235294118,
+    "mcc": 0.8527722666097993,
+    "tp": 72,
+    "fp": 3,
+    "tn": 56648,
+    "fn": 23
+   },
+   "at_0.5": {
+    "threshold": 0.5,
+    "precision": 0.9156626506024096,
+    "recall": 0.8,
+    "f1": 0.8539325842696629,
+    "mcc": 0.855656921151179,
+    "tp": 76,
+    "fp": 7,
+    "tn": 56644,
+    "fn": 19
+   }
+  },
+  "C9": {
+   "classifier": "XGB",
+   "strategy": "smote",
+   "candidate_id": "C9_k09",
+   "t_star": 0.8959676027297974,
+   "is_primary": false,
+   "average_precision": 0.8188927036491399,
+   "roc_auc": 0.9731370933202275,
+   "at_t_star": {
+    "threshold": 0.8959676027297974,
+    "precision": 0.9857142857142858,
+    "recall": 0.7263157894736842,
+    "f1": 0.8363636363636363,
+    "mcc": 0.8459250924630821,
+    "tp": 69,
+    "fp": 1,
+    "tn": 56650,
+    "fn": 26
+   },
+   "at_0.5": {
+    "threshold": 0.5,
+    "precision": 0.891566265060241,
+    "recall": 0.7789473684210526,
+    "f1": 0.8314606741573034,
+    "mcc": 0.8330983894768988,
+    "tp": 74,
+    "fp": 9,
+    "tn": 56642,
+    "fn": 21
+   }
+  }
+ }
+}

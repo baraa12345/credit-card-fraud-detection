@@ -1,0 +1,163 @@
+{
+ "created": "2026-12-05T02:29:08",
+ "methodology_version": "2.1",
+ "config_sha256": "9061d3227e998571027be5dc857d89727aa89524eb6da509080d4f2e017f0b76",
+ "input_hashes_verified": {
+  "train_unscaled.csv": "311d65e2b50ae4efebec576d342573efdd9a62a435d034d91166566f5966feb2",
+  "test_unscaled.csv": "1981edd7d9d143de0499277ce30fffd5a81414e9a062490deb39ad1e21896d3f",
+  "creditcard.csv": "76274b691b16a6c49d3f159c883398e03ccd6d1ee12d9d8ee38f4b4b98551a89"
+ },
+ "train_summary": {
+  "rows": 226980,
+  "frauds": 378,
+  "fraud_rate_%": 0.1665,
+  "n_features": 30
+ },
+ "candidates": 60,
+ "cv_fits_planned": 300,
+ "candidates_per_config": {
+  "C1": 4,
+  "C2": 4,
+  "C3": 12,
+  "C4": 4,
+  "C5": 4,
+  "C6": 12,
+  "C7": 4,
+  "C8": 4,
+  "C9": 12
+ },
+ "cv_folds_sha256": "20f1dfbebfeee92e7264b699b9fe449168858edc44313e7464b36f07baa7e9a6",
+ "fold_info": {
+  "C1": {
+   "path": "models/final_C1.joblib",
+   "fit_seconds": 0.008,
+   "scaler_center": [
+    85527.94553724347,
+    20.145000000000003
+   ],
+   "scaler_scale": [
+    86700.4141222761,
+    36.32000000000001
+   ]
+  },
+  "C2": {
+   "path": "models/final_C2.joblib",
+   "fit_seconds": 0.007,
+   "scaler_center": [
+    85527.94553724347,
+    20.145000000000003
+   ],
+   "scaler_scale": [
+    86700.4141222761,
+    36.32000000000001
+   ]
+  },
+  "C3": {
+   "path": "models/final_C3.joblib",
+   "fit_seconds": 0.008,
+   "smote_ratio": 0.1,
+   "synthetic_count_expected": 201,
+   "scaler_center": [
+    85527.94553724347,
+    20.145000000000003
+   ],
+   "scaler_scale": [
+    86700.4141222761,
+    36.32000000000001
+   ]
+  },
+  "C4": {
+   "path": "models/final_C4.joblib",
+   "fit_seconds": 0.37,
+   "scaler_center": [
+    85527.94553724347,
+    20.145000000000003
+   ],
+   "scaler_scale": [
+    86700.4141222761,
+    36.32000000000001
+   ]
+  },
+  "C5": {
+   "path": "models/final_C5.joblib",
+   "fit_seconds": 0.236,
+   "scaler_center": [
+    85527.94553724347,
+    20.145000000000003
+   ],
+   "scaler_scale": [
+    86700.4141222761,
+    36.32000000000001
+   ]
+  },
+  "C6": {
+   "path": "models/final_C6.joblib",
+   "fit_seconds": 0.348,
+   "smote_ratio": 0.1,
+   "synthetic_count_expected": 201,
+   "scaler_center": [
+    85527.94553724347,
+    20.145000000000003
+   ],
+   "scaler_scale": [
+    86700.4141222761,
+    36.32000000000001
+   ]
+  },
+  "C7": {
+   "path": "models/final_C7.joblib",
+   "fit_seconds": 0.167,
+   "scaler_center": [
+    85527.94553724347,
+    20.145000000000003
+   ],
+   "scaler_scale": [
+    86700.4141222761,
+    36.32000000000001
+   ]
+  },
+  "C8": {
+   "path": "models/final_C8.joblib",
+   "fit_seconds": 0.136,
+   "scale_pos_weight": 32.333333333333336,
+   "scaler_center": [
+    85527.94553724347,
+    20.145000000000003
+   ],
+   "scaler_scale": [
+    86700.4141222761,
+    36.32000000000001
+   ]
+  },
+  "C9": {
+   "path": "models/final_C9.joblib",
+   "fit_seconds": 0.134,
+   "smote_ratio": 0.1,
+   "synthetic_count_expected": 201,
+   "scaler_center": [
+    85527.94553724347,
+    20.145000000000003
+   ],
+   "scaler_scale": [
+    86700.4141222761,
+    36.32000000000001
+   ]
+  }
+ },
+ "test_access_stage": "DEVELOPMENT",
+ "real_training_authorised": false,
+ "synthetic_dry_run": {
+  "fits": 300,
+  "resume_ok": true,
+  "recovery_refits": 2,
+  "selection_input_validation": {
+   "plan": "full",
+   "candidates": 60,
+   "records": 300,
+   "unique_candidate_folds": 300
+  }
+ },
+ "test_suite": "74 passed in 41.18s",
+ "real_models_trained": 0,
+ "real_test_set_parsed": false
+}

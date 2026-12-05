@@ -1,0 +1,129 @@
+{
+ "C1": {
+  "path": "models/final_C1.joblib",
+  "fit_seconds": 0.579,
+  "scaler_center": [
+   84816.0,
+   22.08
+  ],
+  "scaler_scale": [
+   85122.5,
+   72.16
+  ],
+  "sha256": "57ebcc152a1647758be02f9fbf3e86d51e0a9bce8dc9e8056c5b22027089e6c5"
+ },
+ "C2": {
+  "path": "models/final_C2.joblib",
+  "fit_seconds": 1.111,
+  "scaler_center": [
+   84816.0,
+   22.08
+  ],
+  "scaler_scale": [
+   85122.5,
+   72.16
+  ],
+  "sha256": "c1605bf7150d2febbf7f2bb3f8ff0af6371ac419391bc5c818bbb428e96c6a97"
+ },
+ "C3": {
+  "path": "models/final_C3.joblib",
+  "fit_seconds": 0.859,
+  "smote_ratio": 0.1,
+  "synthetic_count_expected": 22282,
+  "scaler_center": [
+   84816.0,
+   22.08
+  ],
+  "scaler_scale": [
+   85122.5,
+   72.16
+  ],
+  "synthetic_count_actual": 22282,
+  "sha256": "ccb74e81b4e0ace5ef055612c404072533ae34809923d6b235149b63a5034474"
+ },
+ "C4": {
+  "path": "models/final_C4.joblib",
+  "fit_seconds": 69.261,
+  "scaler_center": [
+   84816.0,
+   22.08
+  ],
+  "scaler_scale": [
+   85122.5,
+   72.16
+  ],
+  "sha256": "651b566bf3ad438c1b0855fa5b5e2f9cb2e592c555c1814cab55bfb28df2e367"
+ },
+ "C5": {
+  "path": "models/final_C5.joblib",
+  "fit_seconds": 33.965,
+  "scaler_center": [
+   84816.0,
+   22.08
+  ],
+  "scaler_scale": [
+   85122.5,
+   72.16
+  ],
+  "sha256": "ddf13ddc7349e37ae2099ed6b83e82871a3c2f3859cc902ce85e4d6c0ab99995"
+ },
+ "C6": {
+  "path": "models/final_C6.joblib",
+  "fit_seconds": 80.432,
+  "smote_ratio": 0.1,
+  "synthetic_count_expected": 22282,
+  "scaler_center": [
+   84816.0,
+   22.08
+  ],
+  "scaler_scale": [
+   85122.5,
+   72.16
+  ],
+  "synthetic_count_actual": 22282,
+  "sha256": "d4fe17910482d35f288fedcb81c771ddac31b4060358a72a4b97e4f1477679ab"
+ },
+ "C7": {
+  "path": "models/final_C7.joblib",
+  "fit_seconds": 4.894,
+  "scaler_center": [
+   84816.0,
+   22.08
+  ],
+  "scaler_scale": [
+   85122.5,
+   72.16
+  ],
+  "sha256": "024f5c03a2ed6a8bf80480fd956d4eac110cbc6d61a2f8f3c576438837d30c24"
+ },
+ "C8": {
+  "path": "models/final_C8.joblib",
+  "fit_seconds": 5.167,
+  "scale_pos_weight": 599.4761904761905,
+  "scaler_center": [
+   84816.0,
+   22.08
+  ],
+  "scaler_scale": [
+   85122.5,
+   72.16
+  ],
+  "sha256": "0ec8f0495822afbb371bfefcfba40ee9515f86c613dac1799becb7bef13b90dd"
+ },
+ "C9": {
+  "path": "models/final_C9.joblib",
+  "fit_seconds": 5.352,
+  "smote_ratio": 0.1,
+  "synthetic_count_expected": 22282,
+  "scaler_center": [
+   84816.0,
+   22.08
+  ],
+  "scaler_scale": [
+   85122.5,
+   72.16
+  ],
+  "synthetic_count_actual": 22282,
+  "sha256": "a8313a50c6b37871040a5f68adc0f95e8102fe2778ae7eae4a5708ea53b88eee"
+ }
+}
